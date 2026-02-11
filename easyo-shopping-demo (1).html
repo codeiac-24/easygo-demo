@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyGo - Smart Assistive Shopping Cart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Container */
+        .glass-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            padding: 30px;
+            margin: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            margin: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2em;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            flex: 1;
+            min-width: 200px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-card h3 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .status-card .value {
+            color: #fff;
+            font-size: 2em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-indicator {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-connected {
+            background: #4ade80;
+            box-shadow: 0 0 10px #4ade80;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Navigation Section */
+        .navigation-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .section-title {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Store Map */
+        .store-map {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            height: 400px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cart-position {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
+            transition: all 0.5s ease;
+            animation: cartBlink 1.5s infinite;
+        }
+
+        @keyframes cartBlink {
+            0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.8); }
+            50% { box-shadow: 0 0 30px rgba(239, 68, 68, 1); }
+        }
+
+        .section-marker {
+            position: absolute;
+            background: rgba(74, 222, 128, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 8px 12px;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9em;
+            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .destination-marker {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: #fbbf24;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.8);
+            animation: destinationPulse 1s infinite;
+        }
+
+        @keyframes destinationPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Voice Assistant */
+        .voice-assistant {
+            background: rgba(59, 130, 246, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .voice-output {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 1.1em;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .voice-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+
+        .voice-icon.speaking {
+            animation: voiceSpeak 0.5s infinite;
+        }
+
+        @keyframes voiceSpeak {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); background: rgba(74, 222, 128, 0.5); }
+        }
+
+        /* Shopping List */
+        .shopping-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .list-item {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .list-item span {
+            color: white;
+            font-weight: 500;
+        }
+
+        .navigate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .navigate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Cart Items Section */
+        .cart-items {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: itemAdded 0.5s ease;
+        }
+
+        @keyframes itemAdded {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .cart-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .cart-item-name {
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .cart-item-price {
+            color: #4ade80;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .cart-item-details {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+        }
+
+        /* Bill Summary */
+        .bill-summary {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            color: white;
+            font-size: 1.1em;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .bill-total {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4ade80;
+            border-bottom: none;
+            margin-top: 10px;
+        }
+
+        /* Scanner Section */
+        .scanner-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .scanner-animation {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #4ade80, transparent);
+            position: absolute;
+            animation: scanning 2s infinite;
+        }
+
+        @keyframes scanning {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .scanner-icon {
+            font-size: 4em;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(74, 222, 128, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Alert */
+        .alert {
+            background: rgba(251, 191, 36, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px;
+            color: white;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            0% { transform: translateY(-20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Obstacle Warning */
+        .obstacle-warning {
+            background: rgba(239, 68, 68, 0.3);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(239, 68, 68, 0.7);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px;
+            color: white;
+            display: none;
+            animation: warningBlink 0.5s infinite;
+        }
+
+        .obstacle-warning.show {
+            display: block;
+        }
+
+        @keyframes warningBlink {
+            0%, 100% { background: rgba(239, 68, 68, 0.3); }
+            50% { background: rgba(239, 68, 68, 0.5); }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Payment Section */
+        .payment-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: none;
+        }
+
+        .payment-section.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .payment-method {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .payment-method:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .payment-method.selected {
+            border: 2px solid #4ade80;
+            background: rgba(74, 222, 128, 0.3);
+        }
+
+        .payment-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .payment-name {
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Success Animation */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .success-overlay.show {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .success-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0.5); }
+            100% { transform: scale(1); }
+        }
+
+        .success-icon {
+            font-size: 5em;
+            color: #4ade80;
+            margin-bottom: 20px;
+        }
+
+        .success-text {
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .success-subtext {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2em;
+        }
+
+        /* AI Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+        }
+
+        .chatbot-toggle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 2em;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .chatbot-toggle.active {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 110px;
+            right: 20px;
+            width: 400px;
+            height: 600px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: chatbotSlideIn 0.3s ease;
+        }
+
+        .chatbot-window.show {
+            display: flex;
+        }
+
+        @keyframes chatbotSlideIn {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .chatbot-window {
+                width: calc(100vw - 40px);
+                height: 70vh;
+                bottom: 110px;
+                right: 20px;
+                left: 20px;
+            }
+        }
+
+        .chatbot-header {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chatbot-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+
+        .chatbot-info h3 {
+            color: white;
+            margin: 0;
+            font-size: 1.2em;
+        }
+
+        .chatbot-info p {
+            color: rgba(255, 255, 255, 0.7);
+            margin: 5px 0 0 0;
+            font-size: 0.9em;
+        }
+
+        .chatbot-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4ade80;
+            margin-left: auto;
+            box-shadow: 0 0 10px #4ade80;
+            animation: pulse 2s infinite;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 10px;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            0% { transform: translateY(10px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .chat-message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+
+        .message-avatar.bot {
+            background: rgba(74, 222, 128, 0.3);
+        }
+
+        .message-avatar.user {
+            background: rgba(59, 130, 246, 0.3);
+        }
+
+        .message-content {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 16px;
+            border-radius: 15px;
+            color: white;
+            max-width: 70%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-message.user .message-content {
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 15px 15px 0 15px;
+        }
+
+        .chat-message.bot .message-content {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px 15px 15px 0;
+        }
+
+        .message-time {
+            font-size: 0.75em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 5px;
+        }
+
+        .typing-indicator {
+            display: none;
+            gap: 5px;
+            padding: 12px 16px;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .chatbot-input-area {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chatbot-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 1em;
+            outline: none;
+        }
+
+        .chatbot-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .chatbot-send {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            border: none;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-send:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(74, 222, 128, 0.4);
+        }
+
+        .chatbot-send:disabled {
+            background: rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .quick-action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 8px 15px;
+            color: white;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🛒 EasyGo Smart Cart</h1>
+        <p>AI-Powered Assistive Shopping Experience</p>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-card">
+            <h3><span class="status-indicator status-connected"></span>Cart Status</h3>
+            <div class="value">Connected</div>
+        </div>
+        <div class="status-card">
+            <h3>Items in Cart</h3>
+            <div class="value" id="itemCount">0</div>
+        </div>
+        <div class="status-card">
+            <h3>Total Amount</h3>
+            <div class="value" id="totalAmount">₹0</div>
+        </div>
+        <div class="status-card">
+            <h3>Battery</h3>
+            <div class="value">87%</div>
+        </div>
+    </div>
+
+    <!-- Alert -->
+    <div class="alert" id="alert"></div>
+    <div class="obstacle-warning" id="obstacleWarning">
+        ⚠️ <strong>OBSTACLE DETECTED!</strong> Object detected 1.2 meters ahead. Please stop.
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+        <!-- Navigation Section -->
+        <div class="navigation-section">
+            <div class="section-title">
+                🗺️ Live Navigation
+            </div>
+
+            <!-- Store Map -->
+            <div class="store-map" id="storeMap">
+                <!-- Cart Position -->
+                <div class="cart-position" id="cartMarker" style="left: 50px; top: 50px;"></div>
+                
+                <!-- Destination -->
+                <div class="destination-marker" id="destination" style="display: none;"></div>
+                
+                <!-- Section Markers - 20 Sections -->
+                <div class="section-marker" style="left: 10px; top: 10px;">Entrance 🚪</div>
+                <div class="section-marker" style="left: 120px; top: 10px;">Dairy 🥛</div>
+                <div class="section-marker" style="left: 230px; top: 10px;">Bakery 🍞</div>
+                <div class="section-marker" style="right: 10px; top: 10px;">Fruits 🍎</div>
+                
+                <div class="section-marker" style="left: 10px; top: 80px;">Vegetables 🥬</div>
+                <div class="section-marker" style="left: 120px; top: 80px;">Beverages 🥤</div>
+                <div class="section-marker" style="left: 230px; top: 80px;">Snacks 🍿</div>
+                <div class="section-marker" style="right: 10px; top: 80px;">Grains 🌾</div>
+                
+                <div class="section-marker" style="left: 10px; top: 150px;">Household 🧹</div>
+                <div class="section-marker" style="left: 120px; top: 150px;">Personal Care 🧴</div>
+                <div class="section-marker" style="left: 230px; top: 150px;">Frozen 🧊</div>
+                <div class="section-marker" style="right: 10px; top: 150px;">Spices 🌶️</div>
+                
+                <div class="section-marker" style="left: 10px; top: 220px;">Stationary ✏️</div>
+                <div class="section-marker" style="left: 120px; top: 220px;">Pet Care 🐾</div>
+                <div class="section-marker" style="left: 230px; top: 220px;">Baby Care 👶</div>
+                <div class="section-marker" style="right: 10px; top: 220px;">Electronics 🔌</div>
+                
+                <div class="section-marker" style="left: 10px; bottom: 60px;">Pharmacy 💊</div>
+                <div class="section-marker" style="left: 120px; bottom: 60px;">Sweets 🍫</div>
+                <div class="section-marker" style="left: 230px; bottom: 60px;">Ready to Eat 🍱</div>
+                <div class="section-marker" style="right: 10px; bottom: 10px;">Checkout ✅</div>
+            </div>
+
+            <!-- Voice Assistant -->
+            <div class="voice-assistant">
+                <div class="section-title">🎤 Voice Guidance</div>
+                <div class="voice-output">
+                    <div class="voice-icon" id="voiceIcon">🔊</div>
+                    <div id="voiceText">Welcome to EasyGo! Cart connected successfully. Ready to assist you.</div>
+                </div>
+            </div>
+
+            <!-- Shopping List -->
+            <div style="margin-top: 20px;">
+                <div class="section-title">📝 Shopping List</div>
+                <div class="shopping-list" id="shoppingList">
+                    <div class="list-item">
+                        <span>🥛 Milk (500ml)</span>
+                        <button class="navigate-btn" onclick="navigateTo('Dairy', 120, 10)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>🍞 Bread</span>
+                        <button class="navigate-btn" onclick="navigateTo('Bakery', 230, 10)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>🥕 Carrots</span>
+                        <button class="navigate-btn" onclick="navigateTo('Vegetables', 10, 80)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>☕ Coffee</span>
+                        <button class="navigate-btn" onclick="navigateTo('Beverages', 120, 80)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>🍎 Apples</span>
+                        <button class="navigate-btn" onclick="navigateTo('Fruits', 350, 10)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>🌾 Rice 5kg</span>
+                        <button class="navigate-btn" onclick="navigateTo('Grains', 350, 80)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>🍿 Biscuits</span>
+                        <button class="navigate-btn" onclick="navigateTo('Snacks', 230, 80)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>🧹 Surf Excel</span>
+                        <button class="navigate-btn" onclick="navigateTo('Household', 10, 150)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>🧴 Shampoo</span>
+                        <button class="navigate-btn" onclick="navigateTo('Personal Care', 120, 150)">Navigate</button>
+                    </div>
+                    <div class="list-item">
+                        <span>🍫 Chocolate</span>
+                        <button class="navigate-btn" onclick="navigateTo('Sweets', 120, 340)">Navigate</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart & Billing Section -->
+        <div class="navigation-section">
+            <div class="section-title">
+                🛍️ Cart Items & Billing
+            </div>
+
+            <!-- Scanner -->
+            <div class="scanner-section">
+                <h3 style="color: white; margin-bottom: 10px;">RFID Scanner Active</h3>
+                <div class="scanner-animation">
+                    <div class="scan-line"></div>
+                    <div class="scanner-icon">📡</div>
+                </div>
+                <button class="action-btn btn-primary" onclick="scanProduct()">Simulate Product Scan</button>
+            </div>
+
+            <!-- Cart Items -->
+            <div style="margin-top: 20px;">
+                <div class="section-title">Cart Contents</div>
+                <div class="cart-items" id="cartItems">
+                    <p style="color: rgba(255, 255, 255, 0.6); text-align: center; padding: 20px;">
+                        Cart is empty. Start scanning products!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bill Summary -->
+            <div class="bill-summary">
+                <div class="section-title">💳 Bill Summary</div>
+                <div class="bill-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">₹0.00</span>
+                </div>
+                <div class="bill-row">
+                    <span>Tax (5%):</span>
+                    <span id="tax">₹0.00</span>
+                </div>
+                <div class="bill-row">
+                    <span>Discount:</span>
+                    <span id="discount">-₹0.00</span>
+                </div>
+                <div class="bill-row bill-total">
+                    <span>Total:</span>
+                    <span id="billTotal">₹0.00</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="action-btn btn-primary" onclick="proceedToPayment()">Proceed to Payment</button>
+                <button class="action-btn btn-danger" onclick="clearCart()">Clear Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Section -->
+    <div class="payment-section glass-container" id="paymentSection">
+        <div class="section-title">💳 Select Payment Method</div>
+        <div class="payment-methods">
+            <div class="payment-method" onclick="selectPayment('UPI')">
+                <div class="payment-icon">📱</div>
+                <div class="payment-name">UPI</div>
+            </div>
+            <div class="payment-method" onclick="selectPayment('Card')">
+                <div class="payment-icon">💳</div>
+                <div class="payment-name">Card</div>
+            </div>
+            <div class="payment-method" onclick="selectPayment('Cash')">
+                <div class="payment-icon">💵</div>
+                <div class="payment-name">Cash</div>
+            </div>
+            <div class="payment-method" onclick="selectPayment('Wallet')">
+                <div class="payment-icon">👛</div>
+                <div class="payment-name">Wallet</div>
+            </div>
+        </div>
+        <div class="action-buttons">
+            <button class="action-btn btn-primary" onclick="completePayment()">Complete Payment</button>
+            <button class="action-btn btn-secondary" onclick="cancelPayment()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-card">
+            <div class="success-icon">✅</div>
+            <div class="success-text">Payment Successful!</div>
+            <div class="success-subtext">Thank you for shopping with EasyGo</div>
+            <button class="action-btn btn-primary" style="margin-top: 30px;" onclick="newShopping()">Start New Shopping</button>
+        </div>
+    </div>
+
+    <!-- AI Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" id="chatbotToggle" onclick="toggleChatbot()">
+            🤖
+        </button>
+        
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">🤖</div>
+                <div class="chatbot-info">
+                    <h3>EasyGo Assistant</h3>
+                    <p>AI-Powered Shopping Helper</p>
+                </div>
+                <div class="chatbot-status"></div>
+            </div>
+            
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="chat-message bot">
+                    <div class="message-avatar bot">🤖</div>
+                    <div class="message-content">
+                        Hello! I'm your EasyGo AI Assistant. I can help you:
+                        <div class="quick-actions">
+                            <button class="quick-action-btn" onclick="sendQuickMessage('Find products')">🔍 Find products</button>
+                            <button class="quick-action-btn" onclick="sendQuickMessage('Navigate to section')">🗺️ Navigate</button>
+                            <button class="quick-action-btn" onclick="sendQuickMessage('Check bill')">💰 Check bill</button>
+                            <button class="quick-action-btn" onclick="sendQuickMessage('Product details')">ℹ️ Product info</button>
+                        </div>
+                        <div class="message-time" id="initialTime"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-message bot" style="padding: 0 20px;">
+                <div class="message-avatar bot">🤖</div>
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+            
+            <div class="chatbot-input-area">
+                <input 
+                    type="text" 
+                    class="chatbot-input" 
+                    id="chatbotInput" 
+                    placeholder="Ask me anything..."
+                    onkeypress="handleChatKeyPress(event)"
+                >
+                <button class="chatbot-send" id="chatbotSend" onclick="sendChatMessage()">
+                    ➤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Products Database - Expanded to 50+ products
+        const products = [
+            // Dairy Section
+            { id: 'RFID001', name: 'Amul Milk 500ml', price: 28, category: 'Dairy', weight: 500 },
+            { id: 'RFID002', name: 'Amul Butter 100g', price: 55, category: 'Dairy', weight: 100 },
+            { id: 'RFID003', name: 'Amul Cheese Slices', price: 135, category: 'Dairy', weight: 200 },
+            { id: 'RFID004', name: 'Fresh Curd 400g', price: 35, category: 'Dairy', weight: 400 },
+            { id: 'RFID005', name: 'Paneer 200g', price: 85, category: 'Dairy', weight: 200 },
+            
+            // Bakery Section
+            { id: 'RFID006', name: 'Fresh Bread', price: 35, category: 'Bakery', weight: 400 },
+            { id: 'RFID007', name: 'Whole Wheat Bread', price: 45, category: 'Bakery', weight: 400 },
+            { id: 'RFID008', name: 'Milk Bun 6pc', price: 30, category: 'Bakery', weight: 300 },
+            { id: 'RFID009', name: 'Rusk 200g', price: 40, category: 'Bakery', weight: 200 },
+            
+            // Vegetables Section
+            { id: 'RFID010', name: 'Organic Carrots 1kg', price: 45, category: 'Vegetables', weight: 1000 },
+            { id: 'RFID011', name: 'Fresh Tomatoes 1kg', price: 35, category: 'Vegetables', weight: 1000 },
+            { id: 'RFID012', name: 'Potatoes 2kg', price: 50, category: 'Vegetables', weight: 2000 },
+            { id: 'RFID013', name: 'Onions 1kg', price: 30, category: 'Vegetables', weight: 1000 },
+            { id: 'RFID014', name: 'Capsicum 500g', price: 40, category: 'Vegetables', weight: 500 },
+            { id: 'RFID015', name: 'Cucumber 500g', price: 25, category: 'Vegetables', weight: 500 },
+            
+            // Beverages Section
+            { id: 'RFID016', name: 'Nescafe Coffee 50g', price: 125, category: 'Beverages', weight: 50 },
+            { id: 'RFID017', name: 'Tata Tea Gold 250g', price: 175, category: 'Beverages', weight: 250 },
+            { id: 'RFID018', name: 'Coca Cola 2L', price: 90, category: 'Beverages', weight: 2000 },
+            { id: 'RFID019', name: 'Real Juice 1L', price: 120, category: 'Beverages', weight: 1000 },
+            { id: 'RFID020', name: 'Bisleri Water 1L', price: 20, category: 'Beverages', weight: 1000 },
+            
+            // Grains & Pulses Section
+            { id: 'RFID021', name: 'Basmati Rice 5kg', price: 450, category: 'Grains', weight: 5000 },
+            { id: 'RFID022', name: 'Toor Dal 1kg', price: 140, category: 'Grains', weight: 1000 },
+            { id: 'RFID023', name: 'Moong Dal 500g', price: 85, category: 'Grains', weight: 500 },
+            { id: 'RFID024', name: 'Wheat Flour 10kg', price: 380, category: 'Grains', weight: 10000 },
+            
+            // Snacks Section
+            { id: 'RFID025', name: 'Britannia Biscuits', price: 45, category: 'Snacks', weight: 200 },
+            { id: 'RFID026', name: 'Lays Chips', price: 20, category: 'Snacks', weight: 50 },
+            { id: 'RFID027', name: 'Kurkure 100g', price: 20, category: 'Snacks', weight: 100 },
+            { id: 'RFID028', name: 'Haldiram Namkeen', price: 60, category: 'Snacks', weight: 200 },
+            { id: 'RFID029', name: 'Dark Fantasy Cookies', price: 80, category: 'Snacks', weight: 150 },
+            
+            // Household Section
+            { id: 'RFID030', name: 'Surf Excel 1kg', price: 175, category: 'Household', weight: 1000 },
+            { id: 'RFID031', name: 'Vim Dishwash 500ml', price: 85, category: 'Household', weight: 500 },
+            { id: 'RFID032', name: 'Harpic Toilet Cleaner', price: 120, category: 'Household', weight: 500 },
+            { id: 'RFID033', name: 'Colin Glass Cleaner', price: 95, category: 'Household', weight: 500 },
+            
+            // Personal Care Section
+            { id: 'RFID034', name: 'Colgate Toothpaste', price: 85, category: 'Personal Care', weight: 200 },
+            { id: 'RFID035', name: 'Dove Soap 100g', price: 55, category: 'Personal Care', weight: 100 },
+            { id: 'RFID036', name: 'Clinic Plus Shampoo', price: 145, category: 'Personal Care', weight: 350 },
+            { id: 'RFID037', name: 'Nivea Body Lotion', price: 220, category: 'Personal Care', weight: 400 },
+            
+            // Frozen Foods Section
+            { id: 'RFID038', name: 'McCain French Fries', price: 125, category: 'Frozen Foods', weight: 500 },
+            { id: 'RFID039', name: 'Amul Ice Cream 1L', price: 250, category: 'Frozen Foods', weight: 1000 },
+            { id: 'RFID040', name: 'Chicken Nuggets 400g', price: 280, category: 'Frozen Foods', weight: 400 },
+            
+            // Fruits Section
+            { id: 'RFID041', name: 'Fresh Apples 1kg', price: 180, category: 'Fruits', weight: 1000 },
+            { id: 'RFID042', name: 'Bananas 1 Dozen', price: 60, category: 'Fruits', weight: 1200 },
+            { id: 'RFID043', name: 'Oranges 1kg', price: 90, category: 'Fruits', weight: 1000 },
+            { id: 'RFID044', name: 'Grapes 500g', price: 75, category: 'Fruits', weight: 500 },
+            
+            // Spices Section
+            { id: 'RFID045', name: 'MDH Chilli Powder', price: 65, category: 'Spices', weight: 100 },
+            { id: 'RFID046', name: 'Turmeric Powder 100g', price: 45, category: 'Spices', weight: 100 },
+            { id: 'RFID047', name: 'Everest Garam Masala', price: 85, category: 'Spices', weight: 100 },
+            
+            // Stationary Section
+            { id: 'RFID048', name: 'Classmate Notebook', price: 45, category: 'Stationary', weight: 200 },
+            { id: 'RFID049', name: 'Reynolds Pen Pack', price: 30, category: 'Stationary', weight: 50 },
+            
+            // Pet Care Section
+            { id: 'RFID050', name: 'Pedigree Dog Food 1kg', price: 385, category: 'Pet Care', weight: 1000 },
+            { id: 'RFID051', name: 'Whiskas Cat Food 500g', price: 195, category: 'Pet Care', weight: 500 },
+            
+            // Baby Care Section
+            { id: 'RFID052', name: 'Pampers Diapers 20pc', price: 550, category: 'Baby Care', weight: 800 },
+            { id: 'RFID053', name: 'Johnson Baby Oil', price: 220, category: 'Baby Care', weight: 300 },
+            
+            // Electronics Accessories
+            { id: 'RFID054', name: 'Duracell Batteries AA', price: 120, category: 'Electronics', weight: 100 },
+            { id: 'RFID055', name: 'USB Cable Type-C', price: 199, category: 'Electronics', weight: 50 },
+            
+            // Pharmacy Section
+            { id: 'RFID056', name: 'Dettol Antiseptic', price: 85, category: 'Pharmacy', weight: 250 },
+            { id: 'RFID057', name: 'Band-Aid Strip 10pc', price: 45, category: 'Pharmacy', weight: 50 },
+            
+            // Sweets Section
+            { id: 'RFID058', name: 'Cadbury Dairy Milk', price: 50, category: 'Sweets', weight: 50 },
+            { id: 'RFID059', name: '5 Star Chocolate', price: 10, category: 'Sweets', weight: 20 },
+            { id: 'RFID060', name: 'Eclairs Toffee 100pc', price: 50, category: 'Sweets', weight: 150 }
+        ];
+
+        let cart = [];
+        let currentPosition = { x: 50, y: 50 };
+        let isNavigating = false;
+        let selectedPaymentMethod = null;
+
+        // Text-to-Speech Function
+        function speak(text) {
+            const voiceIcon = document.getElementById('voiceIcon');
+            const voiceText = document.getElementById('voiceText');
+            
+            voiceText.textContent = text;
+            voiceIcon.classList.add('speaking');
+            
+            // Use Web Speech API if available
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                speechSynthesis.speak(utterance);
+                
+                utterance.onend = () => {
+                    voiceIcon.classList.remove('speaking');
+                };
+            } else {
+                setTimeout(() => {
+                    voiceIcon.classList.remove('speaking');
+                }, 3000);
+            }
+        }
+
+        // Navigate to Section
+        function navigateTo(section, destX, destY) {
+            if (isNavigating) {
+                speak('Already navigating. Please wait.');
+                return;
+            }
+
+            isNavigating = true;
+            const destination = document.getElementById('destination');
+            destination.style.left = destX + 'px';
+            destination.style.top = destY + 'px';
+            destination.style.display = 'block';
+
+            // Calculate distance and direction
+            const dx = destX - currentPosition.x;
+            const dy = destY - currentPosition.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const distanceInMeters = (distance / 50).toFixed(1); // Approximate conversion
+
+            // Calculate direction
+            let direction = '';
+            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+            
+            if (angle > -45 && angle <= 45) direction = 'right';
+            else if (angle > 45 && angle <= 135) direction = 'down';
+            else if (angle > 135 || angle <= -135) direction = 'left';
+            else direction = 'up';
+
+            const directionMap = {
+                'right': 'Turn right',
+                'left': 'Turn left',
+                'up': 'Move forward',
+                'down': 'Turn around'
+            };
+
+            speak(`Navigating to ${section}. ${directionMap[direction]}. Distance: ${distanceInMeters} meters.`);
+
+            // Animate cart movement
+            animateCartMovement(destX, destY, section, distanceInMeters);
+        }
+
+        function animateCartMovement(destX, destY, section, totalDistance) {
+            const cartMarker = document.getElementById('cartMarker');
+            const steps = 50;
+            const dx = (destX - currentPosition.x) / steps;
+            const dy = (destY - currentPosition.y) / steps;
+            let step = 0;
+
+            const interval = setInterval(() => {
+                if (step >= steps) {
+                    clearInterval(interval);
+                    currentPosition.x = destX;
+                    currentPosition.y = destY;
+                    document.getElementById('destination').style.display = 'none';
+                    speak(`Reached ${section} section. You can now scan products.`);
+                    isNavigating = false;
+                    
+                    // Randomly show obstacle warning
+                    if (Math.random() > 0.7) {
+                        setTimeout(() => {
+                            showObstacleWarning();
+                        }, 2000);
+                    }
+                    return;
+                }
+
+                currentPosition.x += dx;
+                currentPosition.y += dy;
+                cartMarker.style.left = currentPosition.x + 'px';
+                cartMarker.style.top = currentPosition.y + 'px';
+
+                // Calculate remaining distance
+                const remainingSteps = steps - step;
+                const remainingDistance = (totalDistance * remainingSteps / steps).toFixed(1);
+
+                if (step % 10 === 0 && step > 0) {
+                    speak(`${remainingDistance} meters remaining.`);
+                }
+
+                step++;
+            }, 100);
+        }
+
+        function showObstacleWarning() {
+            const warning = document.getElementById('obstacleWarning');
+            warning.classList.add('show');
+            speak('Warning! Obstacle detected 1.2 meters ahead. Please stop.');
+            
+            setTimeout(() => {
+                warning.classList.remove('show');
+                speak('Path is clear. You can proceed.');
+            }, 5000);
+        }
+
+        // Scan Product
+        function scanProduct() {
+            const randomProduct = products[Math.floor(Math.random() * products.length)];
+            
+            // Check weight sensor
+            const detectedWeight = randomProduct.weight + (Math.random() * 20 - 10); // Slight variance
+            
+            if (Math.abs(detectedWeight - randomProduct.weight) > 50) {
+                showAlert('⚠️ Weight mismatch detected! Please verify the product.');
+                speak('Alert! Weight mismatch detected. Please verify the product.');
+                return;
+            }
+
+            cart.push({ ...randomProduct, scanTime: new Date() });
+            updateCart();
+            
+            speak(`${randomProduct.name} added to cart. Price: ${randomProduct.price} rupees. Total items: ${cart.length}`);
+            showAlert(`✅ ${randomProduct.name} added successfully!`);
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const itemCount = document.getElementById('itemCount');
+            const totalAmount = document.getElementById('totalAmount');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="color: rgba(255, 255, 255, 0.6); text-align: center; padding: 20px;">Cart is empty. Start scanning products!</p>';
+            } else {
+                cartItems.innerHTML = cart.map((item, index) => `
+                    <div class="cart-item">
+                        <div class="cart-item-header">
+                            <span class="cart-item-name">${item.name}</span>
+                            <span class="cart-item-price">₹${item.price}</span>
+                        </div>
+                        <div class="cart-item-details">
+                            RFID: ${item.id} | Weight: ${item.weight}g | Category: ${item.category}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Update bill
+            const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+            const tax = subtotal * 0.05;
+            const discount = subtotal > 500 ? 50 : 0;
+            const total = subtotal + tax - discount;
+
+            document.getElementById('subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `₹${tax.toFixed(2)}`;
+            document.getElementById('discount').textContent = `-₹${discount.toFixed(2)}`;
+            document.getElementById('billTotal').textContent = `₹${total.toFixed(2)}`;
+            
+            itemCount.textContent = cart.length;
+            totalAmount.textContent = `₹${total.toFixed(0)}`;
+        }
+
+        function showAlert(message) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.classList.add('show');
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 3000);
+        }
+
+        function clearCart() {
+            if (cart.length === 0) {
+                speak('Cart is already empty.');
+                return;
+            }
+
+            if (confirm('Are you sure you want to clear the cart?')) {
+                cart = [];
+                updateCart();
+                speak('Cart cleared successfully.');
+                showAlert('🗑️ Cart cleared!');
+            }
+        }
+
+        function proceedToPayment() {
+            if (cart.length === 0) {
+                speak('Cart is empty. Please add items before checkout.');
+                showAlert('⚠️ Cart is empty!');
+                return;
+            }
+
+            const total = document.getElementById('billTotal').textContent;
+            speak(`Total amount: ${total}. Please select payment method.`);
+            document.getElementById('paymentSection').classList.add('show');
+            document.getElementById('paymentSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectPayment(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.payment-method').classList.add('selected');
+            speak(`${method} payment selected.`);
+        }
+
+        function cancelPayment() {
+            document.getElementById('paymentSection').classList.remove('show');
+            selectedPaymentMethod = null;
+            speak('Payment cancelled.');
+        }
+
+        function completePayment() {
+            if (!selectedPaymentMethod) {
+                speak('Please select a payment method.');
+                showAlert('⚠️ Please select a payment method!');
+                return;
+            }
+
+            const total = document.getElementById('billTotal').textContent;
+            speak(`Processing ${selectedPaymentMethod} payment of ${total}. Please wait.`);
+            
+            setTimeout(() => {
+                document.getElementById('paymentSection').classList.remove('show');
+                document.getElementById('successOverlay').classList.add('show');
+                speak('Payment successful! Thank you for shopping with EasyGo. Have a great day!');
+            }, 2000);
+        }
+
+        function newShopping() {
+            cart = [];
+            selectedPaymentMethod = null;
+            updateCart();
+            document.getElementById('successOverlay').classList.remove('show');
+            currentPosition = { x: 50, y: 50 };
+            document.getElementById('cartMarker').style.left = '50px';
+            document.getElementById('cartMarker').style.top = '50px';
+            speak('Welcome back! Ready for a new shopping session.');
+        }
+
+        // Chatbot Functions
+        function toggleChatbot() {
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            const chatbotToggle = document.getElementById('chatbotToggle');
+            
+            chatbotWindow.classList.toggle('show');
+            chatbotToggle.classList.toggle('active');
+            
+            if (chatbotWindow.classList.contains('show')) {
+                chatbotToggle.innerHTML = '✖';
+                document.getElementById('chatbotInput').focus();
+            } else {
+                chatbotToggle.innerHTML = '🤖';
+            }
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('chatbotInput').value = message;
+            sendChatMessage();
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addChatMessage('user', message);
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Get AI response
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                hideTypingIndicator();
+                addChatMessage('bot', response);
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function addChatMessage(sender, message) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar ${sender}">${sender === 'bot' ? '🤖' : '👤'}</div>
+                <div class="message-content">
+                    ${message}
+                    <div class="message-time">${time}</div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // Speak bot messages
+            if (sender === 'bot') {
+                speak(message.replace(/<[^>]*>/g, ''));
+            }
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').classList.add('show');
+            const messagesContainer = document.getElementById('chatbotMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').classList.remove('show');
+        }
+
+        function getAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Product search
+            if (lowerMessage.includes('find') || lowerMessage.includes('search') || lowerMessage.includes('where')) {
+                const productKeywords = {
+                    'milk': { section: 'Dairy', x: 120, y: 10, products: ['Amul Milk 500ml - ₹28', 'Fresh Curd 400g - ₹35'] },
+                    'bread': { section: 'Bakery', x: 230, y: 10, products: ['Fresh Bread - ₹35', 'Whole Wheat Bread - ₹45'] },
+                    'vegetable': { section: 'Vegetables', x: 10, y: 80, products: ['Carrots 1kg - ₹45', 'Tomatoes 1kg - ₹35', 'Potatoes 2kg - ₹50'] },
+                    'fruit': { section: 'Fruits', x: 350, y: 10, products: ['Apples 1kg - ₹180', 'Bananas - ₹60', 'Oranges 1kg - ₹90'] },
+                    'snack': { section: 'Snacks', x: 230, y: 80, products: ['Britannia Biscuits - ₹45', 'Lays Chips - ₹20', 'Kurkure - ₹20'] },
+                    'beverage': { section: 'Beverages', x: 120, y: 80, products: ['Nescafe Coffee - ₹125', 'Coca Cola 2L - ₹90', 'Real Juice - ₹120'] },
+                    'rice': { section: 'Grains', x: 350, y: 80, products: ['Basmati Rice 5kg - ₹450', 'Wheat Flour 10kg - ₹380'] },
+                    'soap': { section: 'Personal Care', x: 120, y: 150, products: ['Dove Soap - ₹55', 'Colgate Toothpaste - ₹85'] },
+                    'chocolate': { section: 'Sweets', x: 120, y: 340, products: ['Cadbury Dairy Milk - ₹50', '5 Star - ₹10'] }
+                };
+                
+                for (const [keyword, data] of Object.entries(productKeywords)) {
+                    if (lowerMessage.includes(keyword)) {
+                        setTimeout(() => {
+                            navigateTo(data.section, data.x, data.y);
+                        }, 2000);
+                        return `I found ${keyword} items in the ${data.section} section! Here are some options:<br><br>${data.products.join('<br>')}<br><br>🗺️ Navigating you to ${data.section} section now...`;
+                    }
+                }
+                
+                return "I can help you find products! Try asking for: milk, bread, vegetables, fruits, snacks, beverages, rice, soap, or chocolates. What are you looking for?";
+            }
+            
+            // Navigation help
+            if (lowerMessage.includes('navigate') || lowerMessage.includes('go to') || lowerMessage.includes('take me')) {
+                const sections = [
+                    'Dairy 🥛', 'Bakery 🍞', 'Fruits 🍎', 'Vegetables 🥬', 
+                    'Beverages 🥤', 'Snacks 🍿', 'Grains 🌾', 'Household 🧹',
+                    'Personal Care 🧴', 'Frozen 🧊', 'Spices 🌶️', 'Stationary ✏️',
+                    'Pet Care 🐾', 'Baby Care 👶', 'Electronics 🔌', 'Pharmacy 💊',
+                    'Sweets 🍫', 'Ready to Eat 🍱'
+                ];
+                return `Here are all our store sections:<br><br>${sections.join(', ')}<br><br>Which section would you like to visit? Just click the Navigate button next to any item in your shopping list, or tell me which section!`;
+            }
+            
+            // Bill information
+            if (lowerMessage.includes('bill') || lowerMessage.includes('total') || lowerMessage.includes('price') || lowerMessage.includes('cost')) {
+                const itemCount = cart.length;
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                const tax = (total * 0.05).toFixed(2);
+                const discount = total > 500 ? 50 : 0;
+                const finalTotal = (total + parseFloat(tax) - discount).toFixed(2);
+                
+                if (itemCount === 0) {
+                    return "Your cart is currently empty! Start scanning products to see your bill.";
+                }
+                
+                return `📊 Current Bill Summary:<br><br>Items in cart: ${itemCount}<br>Subtotal: ₹${total}<br>Tax (5%): ₹${tax}<br>Discount: -₹${discount}<br><br>💰 Total: ₹${finalTotal}`;
+            }
+            
+            // Cart contents
+            if (lowerMessage.includes('cart') || lowerMessage.includes('item') || lowerMessage.includes('what')) {
+                if (cart.length === 0) {
+                    return "Your cart is empty. Would you like help finding products?";
+                }
+                
+                const items = cart.map(item => `• ${item.name} - ₹${item.price}`).join('<br>');
+                return `🛒 Items in your cart (${cart.length}):<br><br>${items}<br><br>Need anything else?`;
+            }
+            
+            // Product details
+            if (lowerMessage.includes('detail') || lowerMessage.includes('info') || lowerMessage.includes('about')) {
+                return "I can provide details about any product! Just ask me about specific items like 'milk', 'bread', 'rice', etc., and I'll give you pricing and location information.";
+            }
+            
+            // Payment help
+            if (lowerMessage.includes('pay') || lowerMessage.includes('checkout')) {
+                if (cart.length === 0) {
+                    return "Your cart is empty! Please add items before checkout.";
+                }
+                return "Ready to checkout? I can help you with:<br><br>💳 UPI Payment<br>💳 Card Payment<br>💵 Cash Payment<br>👛 Wallet Payment<br><br>Click 'Proceed to Payment' button when ready!";
+            }
+            
+            // Store hours
+            if (lowerMessage.includes('time') || lowerMessage.includes('hour') || lowerMessage.includes('open')) {
+                return "🕐 Store Hours:<br>Mon-Sat: 8:00 AM - 10:00 PM<br>Sunday: 9:00 AM - 9:00 PM<br><br>We're currently open!";
+            }
+            
+            // Help
+            if (lowerMessage.includes('help') || lowerMessage.includes('how')) {
+                return "I'm here to help! I can assist you with:<br><br>🔍 Finding products<br>🗺️ Navigation to sections<br>💰 Checking your bill<br>🛒 Cart information<br>💳 Payment assistance<br>ℹ️ Product details<br><br>What would you like help with?";
+            }
+            
+            // Greeting
+            if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+                return "Hello! 👋 Welcome to EasyGo! How can I make your shopping experience easier today?";
+            }
+            
+            // Thank you
+            if (lowerMessage.includes('thank') || lowerMessage.includes('thanks')) {
+                return "You're very welcome! 😊 Is there anything else I can help you with?";
+            }
+            
+            // Offers/Discounts
+            if (lowerMessage.includes('offer') || lowerMessage.includes('discount') || lowerMessage.includes('deal')) {
+                return "🎉 Current Offers:<br><br>• 10% off on all dairy products<br>• Buy 2 Get 1 Free on snacks<br>• ₹50 off on bills above ₹500<br>• Free delivery on orders above ₹1000<br><br>Happy shopping!";
+            }
+            
+            // Default response
+            return "I'm not sure I understand. Could you try rephrasing? I can help you with finding products, navigation, checking your bill, or general shopping assistance!";
+        }
+
+        // Initialize
+        window.onload = function() {
+            speak('Welcome to EasyGo Smart Assistive Shopping Cart. System initialized. Cart connected successfully. Ready to assist you.');
+            
+            // Set initial chatbot time
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('initialTime').textContent = time;
+            
+            // Simulate real-time updates
+            setInterval(() => {
+                // Battery simulation
+                const batteryEl = document.querySelector('.status-bar .status-card:last-child .value');
+                let battery = parseInt(batteryEl.textContent);
+                if (battery > 20) {
+                    battery -= Math.random() > 0.5 ? 1 : 0;
+                    batteryEl.textContent = battery + '%';
+                }
+            }, 30000);
+        };
+    </script>
+</body>
+</html>
